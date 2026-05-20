@@ -13,6 +13,8 @@ interface TweaksRepository {
 
     suspend fun setThemeColor(theme: AppTheme)
 
+    suspend fun applyBrotherhoodBrandingDefaults()
+
     fun getIsDarkTheme(): Flow<Boolean?>
 
     suspend fun setDarkTheme(isDarkTheme: Boolean?)

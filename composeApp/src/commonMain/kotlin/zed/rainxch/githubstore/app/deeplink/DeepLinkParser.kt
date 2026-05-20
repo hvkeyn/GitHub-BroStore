@@ -23,6 +23,10 @@ sealed interface DeepLinkDestination {
         val state: String,
     ) : DeepLinkDestination
 
+    data class DeveloperProfile(
+        val username: String,
+    ) : DeepLinkDestination
+
     data object None : DeepLinkDestination
 }
 
@@ -87,6 +91,20 @@ object DeepLinkParser {
                 val path = uri.removePrefix("githubstore://repo/")
                 val decoded = urlDecode(path)
                 parseOwnerRepo(decoded)
+            }
+
+            uri.startsWith("githubstore://user/") -> {
+                val username =
+                    uri
+                        .removePrefix("githubstore://user/")
+                        .substringBefore('?')
+                        .substringBefore('#')
+                        .trim()
+                if (isValidGithubUsername(username)) {
+                    DeepLinkDestination.DeveloperProfile(username)
+                } else {
+                    DeepLinkDestination.None
+                }
             }
 
             uri.startsWith("https://github.com/") -> {
@@ -160,6 +178,16 @@ object DeepLinkParser {
         } catch (_: Exception) {
             value
         }
+
+    private fun isValidGithubUsername(username: String): Boolean {
+        if (username.isEmpty() || username.length > 39) return false
+        if (username.any { it in INVALID_CHARS }) return false
+        if (FORBIDDEN_PATTERNS.any { username.contains(it, ignoreCase = true) }) return false
+        if (username.any { it.isISOControl() || it == ' ' }) return false
+        if (EXCLUDED_PATHS.contains(username.lowercase())) return false
+        if (!username.first().isLetterOrDigit()) return false
+        return username.all { it.isLetterOrDigit() || it == '-' || it == '_' }
+    }
 
     private fun parseOwnerRepo(path: String): DeepLinkDestination {
         val parts = path.split("/").filter { it.isNotEmpty() }

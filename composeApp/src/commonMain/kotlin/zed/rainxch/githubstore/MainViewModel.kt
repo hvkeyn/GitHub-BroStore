@@ -7,11 +7,13 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import zed.rainxch.core.domain.model.AppTheme
 import zed.rainxch.core.domain.repository.AuthenticationState
 import zed.rainxch.core.domain.repository.InstalledAppsRepository
 import zed.rainxch.core.domain.repository.RateLimitRepository
 import zed.rainxch.core.domain.repository.TweaksRepository
 import zed.rainxch.core.domain.use_cases.SyncInstalledAppsUseCase
+import zed.rainxch.home.domain.FeaturedDeveloperConfig
 
 class MainViewModel(
     private val tweaksRepository: TweaksRepository,
@@ -19,11 +21,20 @@ class MainViewModel(
     private val authenticationState: AuthenticationState,
     private val rateLimitRepository: RateLimitRepository,
     private val syncUseCase: SyncInstalledAppsUseCase,
+    featuredDeveloperConfig: FeaturedDeveloperConfig,
 ) : ViewModel() {
+    private val forceBrotherhoodBranding = featuredDeveloperConfig.username() != null
+
     private val _state = MutableStateFlow(MainState())
     val state = _state.asStateFlow()
 
     init {
+        if (forceBrotherhoodBranding) {
+            viewModelScope.launch {
+                tweaksRepository.applyBrotherhoodBrandingDefaults()
+            }
+        }
+
         viewModelScope.launch(Dispatchers.IO) {
             authenticationState
                 .isUserLoggedIn()
@@ -41,7 +52,10 @@ class MainViewModel(
                 .getThemeColor()
                 .collect { theme ->
                     _state.update {
-                        it.copy(currentColorTheme = theme)
+                        it.copy(
+                            currentColorTheme =
+                                if (forceBrotherhoodBranding) AppTheme.BROTHERHOOD else theme,
+                        )
                     }
                 }
         }

@@ -1,6 +1,5 @@
 package zed.rainxch.githubstore
 
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -48,6 +47,12 @@ fun App(deepLinkUri: String? = null) {
                             owner = destination.owner,
                             repo = destination.repo,
                         ),
+                    )
+                }
+
+                is DeepLinkDestination.DeveloperProfile -> {
+                    navController.navigate(
+                        GithubStoreGraph.DeveloperProfileScreen(username = destination.username),
                     )
                 }
 
@@ -114,7 +119,7 @@ fun App(deepLinkUri: String? = null) {
         fontTheme = state.currentFontTheme,
         appTheme = state.currentColorTheme,
         isAmoledTheme = state.isAmoledTheme,
-        isDarkTheme = state.isDarkTheme ?: isSystemInDarkTheme(),
+        isDarkTheme = state.isDarkTheme ?: true,
     ) {
         ApplyAndroidSystemBars(state.isDarkTheme)
 

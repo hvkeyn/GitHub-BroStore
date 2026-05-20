@@ -30,10 +30,32 @@ class BuildKonfigConventionPlugin : Plugin<Project> {
                                 ?: "Ov23linTY28VFpFjFiI9"
                         ).trim()
 
+                    val featuredDeveloperUsername =
+                        localProps.getProperty("FEATURED_DEVELOPER_USERNAME")?.trim().orEmpty()
+                    val featuredRepositoryOwner =
+                        localProps.getProperty("FEATURED_REPOSITORY_OWNER")?.trim().orEmpty()
+                    val featuredRepositoryName =
+                        localProps.getProperty("FEATURED_REPOSITORY_NAME")?.trim().orEmpty()
+
                     val versionName = libs.findVersion("projectVersionName").get().toString()
                     val versionCode = libs.findVersion("projectVersionCode").get().toString()
 
                     buildConfigField(FieldSpec.Type.STRING, "GITHUB_CLIENT_ID", githubClientId)
+                    buildConfigField(
+                        FieldSpec.Type.STRING,
+                        "FEATURED_DEVELOPER_USERNAME",
+                        featuredDeveloperUsername,
+                    )
+                    buildConfigField(
+                        FieldSpec.Type.STRING,
+                        "FEATURED_REPOSITORY_OWNER",
+                        featuredRepositoryOwner,
+                    )
+                    buildConfigField(
+                        FieldSpec.Type.STRING,
+                        "FEATURED_REPOSITORY_NAME",
+                        featuredRepositoryName,
+                    )
                     buildConfigField(FieldSpec.Type.STRING, "VERSION_NAME", versionName)
                     buildConfigField(FieldSpec.Type.INT, "VERSION_CODE", versionCode)
                 }

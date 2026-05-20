@@ -13,7 +13,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.core.graphics.drawable.toBitmap
 import org.jetbrains.compose.resources.painterResource
 import zed.rainxch.githubstore.core.presentation.res.Res
-import zed.rainxch.githubstore.core.presentation.res.app_icon
+import zed.rainxch.core.presentation.components.BrotherhoodAppLogo
 
 private const val TAG = "InstalledAppIcon"
 
@@ -38,10 +38,9 @@ actual fun InstalledAppIcon(
             modifier = modifier,
         )
     } else {
-        Image(
-            painter = painterResource(Res.drawable.app_icon),
-            contentDescription = appName,
+        BrotherhoodAppLogo(
             modifier = modifier,
+            contentDescription = appName,
         )
     }
 }

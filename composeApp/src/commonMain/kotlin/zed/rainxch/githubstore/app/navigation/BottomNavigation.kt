@@ -20,7 +20,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -54,6 +53,7 @@ import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import zed.rainxch.core.domain.getPlatform
 import zed.rainxch.core.domain.model.Platform
+import zed.rainxch.core.presentation.components.BrotherhoodGlowingIcon
 import zed.rainxch.core.presentation.theme.GithubStoreTheme
 
 @Composable
@@ -364,18 +364,19 @@ private fun LiquidGlassTabItem(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(1.dp),
         ) {
-            Icon(
+            BrotherhoodGlowingIcon(
                 imageVector = if (isSelected) item.iconFilled else item.iconOutlined,
                 contentDescription = stringResource(item.titleRes),
                 modifier =
-                    Modifier
-                        .size(22.dp)
-                        .graphicsLayer {
-                            scaleX = iconScale
-                            scaleY = iconScale
-                            translationY = with(density) { iconOffsetY.toPx() }
-                        },
+                    Modifier.graphicsLayer {
+                        scaleX = iconScale
+                        scaleY = iconScale
+                        translationY = with(density) { iconOffsetY.toPx() }
+                    },
+                iconSize = 22.dp,
+                glowPadding = if (isSelected) 9.dp else 6.dp,
                 tint = iconTint,
+                emphasized = isSelected,
             )
 
             Box(

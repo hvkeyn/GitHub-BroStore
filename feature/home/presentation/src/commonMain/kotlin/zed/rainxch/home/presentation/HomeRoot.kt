@@ -80,6 +80,8 @@ import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import zed.rainxch.core.domain.model.DiscoveryPlatform
 import zed.rainxch.core.presentation.components.GithubStoreButton
+import zed.rainxch.core.presentation.components.BrotherhoodAppLogo
+import zed.rainxch.core.presentation.components.BrotherhoodGlowingIcon
 import zed.rainxch.core.presentation.components.RepositoryCard
 import zed.rainxch.core.presentation.components.ScrollbarContainer
 import zed.rainxch.core.presentation.locals.LocalBottomNavigationHeight
@@ -103,6 +105,7 @@ fun HomeRoot(
     onNavigateToApps: () -> Unit,
     onNavigateToDetails: (repoId: Long) -> Unit,
     onNavigateToDeveloperProfile: (username: String) -> Unit,
+    onNavigateToDetailsBySlug: (owner: String, repo: String) -> Unit,
     viewModel: HomeViewModel = koinViewModel(),
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -149,6 +152,18 @@ fun HomeRoot(
 
                 is HomeAction.OnRepositoryDeveloperClick -> {
                     onNavigateToDeveloperProfile(action.username)
+                }
+
+                HomeAction.OnFeaturedRepositoryClick -> {
+                    val owner = state.featuredRepositoryOwner
+                    val repo = state.featuredRepositoryName
+                    if (owner != null && repo != null) {
+                        onNavigateToDetailsBySlug(owner, repo)
+                    }
+                }
+
+                HomeAction.OnFeaturedDeveloperClick -> {
+                    state.featuredDeveloperUsername?.let(onNavigateToDeveloperProfile)
                 }
 
                 else -> {
@@ -223,12 +238,21 @@ fun HomeScreen(
 
                 FilterChips(state, onAction)
 
-                TopicChips(
-                    selectedTopics = state.selectedTopics,
-                    onTopicSelected = { topic ->
-                        onAction(HomeAction.SwitchTopic(topic))
-                    },
-                )
+                if (state.usesFeaturedDeveloperCatalog) {
+                    FeaturedProjectChips(
+                        state = state,
+                        onAllProjectsClick = { onAction(HomeAction.OnFeaturedDeveloperClick) },
+                    )
+                }
+
+                if (!state.usesFeaturedDeveloperCatalog) {
+                    TopicChips(
+                        selectedTopics = state.selectedTopics,
+                        onTopicSelected = { topic ->
+                            onAction(HomeAction.SwitchTopic(topic))
+                        },
+                    )
+                }
 
                 Spacer(modifier = Modifier.height(4.dp))
             }
@@ -594,24 +618,28 @@ private fun HomeTopAppBar(
 ) {
     TopAppBar(
         navigationIcon = {
-            Image(
-                painter = painterResource(Res.drawable.app_icon),
-                contentDescription = null,
-                modifier = Modifier.size(48.dp),
-                contentScale = ContentScale.Crop,
+            BrotherhoodAppLogo(
+                modifier = Modifier.size(80.dp),
             )
         },
         title = {
-            Text(
-                text = stringResource(Res.string.app_name),
-                style = MaterialTheme.typography.titleLarge,
-                color = MaterialTheme.colorScheme.onBackground,
-                fontWeight = FontWeight.Black,
-                modifier = Modifier.padding(start = 4.dp),
-                maxLines = 2,
-                softWrap = false,
-                overflow = TextOverflow.Ellipsis,
-            )
+            Column(modifier = Modifier.padding(start = 8.dp)) {
+                Text(
+                    text = stringResource(Res.string.app_name),
+                    style = MaterialTheme.typography.titleLarge,
+                    color = MaterialTheme.colorScheme.onBackground,
+                    fontWeight = FontWeight.Black,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    text = stringResource(Res.string.app_tagline),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
         },
         actions = {
             val icons = selectedPlatformsIcons(selectedPlatforms)
@@ -622,16 +650,18 @@ private fun HomeTopAppBar(
                         .clip(RoundedCornerShape(16.dp))
                         .background(MaterialTheme.colorScheme.surfaceContainerHigh)
                         .clickable(onClick = onTogglePlatformPopup)
-                        .padding(vertical = 4.dp, horizontal = 8.dp),
+                        .padding(vertical = 2.dp, horizontal = 4.dp),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(2.dp),
+                horizontalArrangement = Arrangement.spacedBy(0.dp),
             ) {
                 icons.forEach { icon ->
-                    Icon(
+                    BrotherhoodGlowingIcon(
                         imageVector = icon,
                         contentDescription = null,
-                        modifier = Modifier.size(18.dp),
+                        iconSize = 18.dp,
+                        glowPadding = 5.dp,
                         tint = MaterialTheme.colorScheme.onSurface,
+                        emphasized = true,
                     )
                 }
             }
@@ -693,6 +723,35 @@ private fun PlatformsPopup(
                 )
             }
         }
+    }
+}
+
+@Composable
+private fun FeaturedProjectChips(
+    state: HomeState,
+    onAllProjectsClick: () -> Unit,
+) {
+    val username = state.featuredDeveloperUsername ?: return
+
+    Row(
+        modifier =
+            Modifier
+                .fillMaxWidth()
+                .horizontalScroll(rememberScrollState())
+                .padding(horizontal = 8.dp, vertical = 4.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
+        FilterChip(
+            selected = true,
+            onClick = onAllProjectsClick,
+            label = {
+                Text(
+                    text = stringResource(Res.string.home_featured_all_projects, username),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            },
+        )
     }
 }
 

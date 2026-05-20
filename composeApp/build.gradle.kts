@@ -106,7 +106,7 @@ compose.desktop {
     application {
         mainClass = "zed.rainxch.githubstore.DesktopAppKt"
         nativeDistributions {
-            packageName = "GitHub-Store"
+            packageName = "BGitHub-Store"
             packageVersion =
                 libs.versions.projectVersionName
                     .get()
@@ -127,7 +127,7 @@ compose.desktop {
             )
             windows {
                 iconFile.set(project.file("src/jvmMain/resources/logo/app_icon.ico"))
-                menuGroup = "Github Store"
+                menuGroup = "BGitHub Store"
                 shortcut = true
                 perUserInstall = true
             }
