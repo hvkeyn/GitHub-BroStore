@@ -374,6 +374,84 @@ val amberOrangeLight =
         surfaceContainerHighest = Color(0xFFECE1DA),
     )
 
+val brotherhoodLight =
+    lightColorScheme(
+        primary = Color(0xFFC41E1E),
+        onPrimary = Color(0xFFFFFFFF),
+        primaryContainer = Color(0xFFFFDAD4),
+        onPrimaryContainer = Color(0xFF410000),
+        secondary = Color(0xFF5C5C64),
+        onSecondary = Color(0xFFFFFFFF),
+        secondaryContainer = Color(0xFFE4E4E8),
+        onSecondaryContainer = Color(0xFF1A1A1E),
+        tertiary = Color(0xFF8B0000),
+        onTertiary = Color(0xFFFFFFFF),
+        tertiaryContainer = Color(0xFFFFDAD4),
+        onTertiaryContainer = Color(0xFF410000),
+        error = Color(0xFFBA1A1A),
+        onError = Color(0xFFFFFFFF),
+        errorContainer = Color(0xFFFFDAD6),
+        onErrorContainer = Color(0xFF410002),
+        background = Color(0xFFF2F2F4),
+        onBackground = Color(0xFF0A0A0C),
+        surface = Color(0xFFF2F2F4),
+        onSurface = Color(0xFF0A0A0C),
+        surfaceVariant = Color(0xFFE4E4E8),
+        onSurfaceVariant = Color(0xFF2A2A30),
+        outline = Color(0xFF75757D),
+        outlineVariant = Color(0xFFC8C8CE),
+        scrim = Color(0xFF000000),
+        inverseSurface = Color(0xFF1A1A1E),
+        inverseOnSurface = Color(0xFFF2F2F4),
+        inversePrimary = Color(0xFFFFB4A8),
+        surfaceDim = Color(0xFFDCDCE0),
+        surfaceBright = Color(0xFFF2F2F4),
+        surfaceContainerLowest = Color(0xFFFFFFFF),
+        surfaceContainerLow = Color(0xFFECEDF0),
+        surfaceContainer = Color(0xFFE6E7EA),
+        surfaceContainerHigh = Color(0xFFE0E1E4),
+        surfaceContainerHighest = Color(0xFFDADBE0),
+    )
+
+val brotherhoodDark =
+    darkColorScheme(
+        primary = Color(0xFFFF6B6B),
+        onPrimary = Color(0xFF410000),
+        primaryContainer = Color(0xFF8B0000),
+        onPrimaryContainer = Color(0xFFFFDAD4),
+        secondary = Color(0xFFC8C8CE),
+        onSecondary = Color(0xFF2A2A30),
+        secondaryContainer = Color(0xFF2A2A30),
+        onSecondaryContainer = Color(0xFFE4E4E8),
+        tertiary = Color(0xFFFFB4A8),
+        onTertiary = Color(0xFF5C1000),
+        tertiaryContainer = Color(0xFF8B0000),
+        onTertiaryContainer = Color(0xFFFFDAD4),
+        error = Color(0xFFFFB4AB),
+        onError = Color(0xFF690005),
+        errorContainer = Color(0xFF93000A),
+        onErrorContainer = Color(0xFFFFDAD6),
+        background = Color(0xFF0A0A0C),
+        onBackground = Color(0xFFF2F2F4),
+        surface = Color(0xFF121216),
+        onSurface = Color(0xFFF2F2F4),
+        surfaceVariant = Color(0xFF2A2A30),
+        onSurfaceVariant = Color(0xFFC8C8CE),
+        outline = Color(0xFF75757D),
+        outlineVariant = Color(0xFF2A2A30),
+        scrim = Color(0xFF000000),
+        inverseSurface = Color(0xFFF2F2F4),
+        inverseOnSurface = Color(0xFF1A1A1E),
+        inversePrimary = Color(0xFFC41E1E),
+        surfaceDim = Color(0xFF0A0A0C),
+        surfaceBright = Color(0xFF2A2A30),
+        surfaceContainerLowest = Color(0xFF050506),
+        surfaceContainerLow = Color(0xFF121216),
+        surfaceContainer = Color(0xFF1A1A1E),
+        surfaceContainerHigh = Color(0xFF242428),
+        surfaceContainerHighest = Color(0xFF2E2E34),
+    )
+
 val amberOrangeDark =
     darkColorScheme(
         primary = Color(0xFFFFB870),
@@ -417,26 +495,16 @@ val amberOrangeDark =
 @Composable
 fun GithubStoreTheme(
     isDarkTheme: Boolean = false,
-    appTheme: AppTheme = AppTheme.OCEAN,
+    appTheme: AppTheme = AppTheme.BROTHERHOOD,
     fontTheme: FontTheme = FontTheme.CUSTOM,
     isAmoledTheme: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     val baseColorScheme =
-        when {
-            appTheme == AppTheme.DYNAMIC -> {
-                getDynamicColorScheme(isDarkTheme) ?: run {
-                    if (isDarkTheme) AppTheme.OCEAN.darkScheme else AppTheme.OCEAN.lightScheme
-                }
-            }
-
-            isDarkTheme -> {
-                appTheme.darkScheme!!
-            }
-
-            else -> {
-                appTheme.lightScheme!!
-            }
+        if (isDarkTheme) {
+            appTheme.darkScheme
+        } else {
+            appTheme.lightScheme
         }
 
     val colorScheme =

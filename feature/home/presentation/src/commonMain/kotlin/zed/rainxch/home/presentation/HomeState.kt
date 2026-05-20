@@ -30,4 +30,8 @@ data class HomeState(
     val isHideSeenEnabled: Boolean = false,
     val seenRepoIds: Set<Long> = emptySet(),
     val hiddenRepoIds: Set<Long> = emptySet(),
+    val usesFeaturedDeveloperCatalog: Boolean = false,
+    val featuredDeveloperUsername: String? = null,
+    val featuredRepositoryOwner: String? = null,
+    val featuredRepositoryName: String? = null,
 )

@@ -34,6 +34,17 @@ class TweaksRepositoryImpl(
         }
     }
 
+    override suspend fun applyBrotherhoodBrandingDefaults() {
+        preferences.edit { prefs ->
+            if (prefs[BROTHERHOOD_BRANDING_APPLIED_KEY] == true) return@edit
+            prefs[THEME_KEY] = AppTheme.BROTHERHOOD.name
+            if (prefs[IS_DARK_THEME_KEY] == null) {
+                prefs[IS_DARK_THEME_KEY] = true
+            }
+            prefs[BROTHERHOOD_BRANDING_APPLIED_KEY] = true
+        }
+    }
+
     override fun getIsDarkTheme(): Flow<Boolean?> =
         preferences.data.map { prefs ->
             prefs[IS_DARK_THEME_KEY]
@@ -455,6 +466,7 @@ class TweaksRepositoryImpl(
         private const val DEFAULT_UPDATE_CHECK_INTERVAL_HOURS = 6L
 
         private val THEME_KEY = stringPreferencesKey("app_theme")
+        private val BROTHERHOOD_BRANDING_APPLIED_KEY = booleanPreferencesKey("brotherhood_branding_applied")
         private val AMOLED_KEY = booleanPreferencesKey("amoled_theme")
         private val IS_DARK_THEME_KEY = booleanPreferencesKey("is_dark_theme")
         private val FONT_KEY = stringPreferencesKey("font_theme")

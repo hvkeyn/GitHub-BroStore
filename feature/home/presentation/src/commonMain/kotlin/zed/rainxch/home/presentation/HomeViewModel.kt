@@ -36,10 +36,15 @@ import zed.rainxch.core.domain.utils.ShareManager
 import zed.rainxch.core.presentation.model.DiscoveryRepositoryUi
 import zed.rainxch.core.presentation.utils.toUi
 import zed.rainxch.githubstore.core.presentation.res.*
+import zed.rainxch.devprofile.domain.repository.DeveloperProfileRepository
+import zed.rainxch.home.domain.FeaturedDeveloperConfig
+import zed.rainxch.home.domain.FeaturedRepository
 import zed.rainxch.home.domain.model.HomeCategory
 import zed.rainxch.home.domain.model.TopicCategory
 import zed.rainxch.home.domain.repository.HomeRepository
 import zed.rainxch.home.presentation.HomeEvent.*
+import zed.rainxch.home.presentation.utils.FeaturedDeveloperCatalog
+import zed.rainxch.home.presentation.utils.toGithubRepoSummary
 import zed.rainxch.profile.domain.repository.ProfileRepository
 
 class HomeViewModel(
@@ -55,7 +60,12 @@ class HomeViewModel(
     private val seenReposRepository: SeenReposRepository,
     private val hiddenReposRepository: HiddenReposRepository,
     private val profileRepository: ProfileRepository,
+    private val developerProfileRepository: DeveloperProfileRepository,
+    featuredDeveloperConfig: FeaturedDeveloperConfig,
 ) : ViewModel() {
+    private val featuredDeveloperUsername = featuredDeveloperConfig.username()
+    private val featuredPrimaryRepository = featuredDeveloperConfig.primaryRepository()
+    private val isFeaturedDeveloperCatalog = featuredDeveloperUsername != null
     private var hasLoadedInitialData = false
     private var currentJob: Job? = null
     private var switchCategoryJob: Job? = null
@@ -67,7 +77,15 @@ class HomeViewModel(
     // observer below — login/logout flips badges without restarting the VM.
     @Volatile private var currentUserLogin: String? = null
 
-    private val _state = MutableStateFlow(HomeState())
+    private val initialState =
+        HomeState(
+            usesFeaturedDeveloperCatalog = isFeaturedDeveloperCatalog,
+            featuredDeveloperUsername = featuredDeveloperUsername,
+            featuredRepositoryOwner = featuredPrimaryRepository?.owner,
+            featuredRepositoryName = featuredPrimaryRepository?.name,
+        )
+
+    private val _state = MutableStateFlow(initialState)
     val state =
         _state
             .onStart {
@@ -82,7 +100,9 @@ class HomeViewModel(
                     observeStarredRepos()
                     observeSeenRepos()
                     observeHiddenRepos()
-                    observeDiscoveryPlatforms()
+                    if (!isFeaturedDeveloperCatalog) {
+                        observeDiscoveryPlatforms()
+                    }
                     observeHideSeenEnabled()
 
                     hasLoadedInitialData = true
@@ -90,7 +110,7 @@ class HomeViewModel(
             }.stateIn(
                 scope = viewModelScope,
                 started = SharingStarted.WhileSubscribed(5_000L),
-                initialValue = HomeState(),
+                initialValue = initialState,
             )
 
     private val _events = Channel<HomeEvent>()
@@ -169,11 +189,49 @@ class HomeViewModel(
         }
 
         val targetCategory = category ?: _state.value.currentCategory
+        val targetTopics = if (topicsExplicitlySet) topics.orEmpty() else _state.value.selectedTopics
+
+        if (isFeaturedDeveloperCatalog && featuredDeveloperUsername != null) {
+            if (!isInitial) return null
+            return viewModelScope.launch {
+                topicSupplementJob?.cancel()
+                _state.update {
+                    it.copy(
+                        isLoading = true,
+                        isLoadingMore = false,
+                        errorMessage = null,
+                        currentCategory = targetCategory,
+                        selectedTopics = emptySet(),
+                        repos = persistentListOf(),
+                        hasMorePages = false,
+                    )
+                }
+                try {
+                    loadFeaturedDeveloperCatalog(
+                        username = featuredDeveloperUsername,
+                        category = targetCategory,
+                        topics = emptySet(),
+                        primary = featuredPrimaryRepository,
+                    )
+                } catch (t: Throwable) {
+                    if (t is CancellationException) throw t
+                    logger.error("Featured catalog load failed: ${t.message}")
+                    _state.update {
+                        it.copy(
+                            isLoading = false,
+                            errorMessage =
+                                t.message
+                                    ?: getString(Res.string.home_failed_to_load_repositories),
+                        )
+                    }
+                }
+            }.also { currentJob = it }
+        }
+
         val targetPlatformsDeferred =
             viewModelScope.async {
                 tweaksRepository.getDiscoveryPlatforms().first()
             }
-        val targetTopics = if (topicsExplicitlySet) topics.orEmpty() else _state.value.selectedTopics
 
         logger.debug("Loading repos: category=$targetCategory, topics=$targetTopics, page=$nextPageIndex, isInitial=$isInitial")
 
@@ -198,6 +256,7 @@ class HomeViewModel(
                 }
 
                 try {
+
                     val flow =
                         when (targetCategory) {
                             HomeCategory.TRENDING -> {
@@ -289,10 +348,63 @@ class HomeViewModel(
             }
     }
 
+    private suspend fun loadFeaturedDeveloperCatalog(
+        username: String,
+        category: HomeCategory,
+        topics: Set<TopicCategory>,
+        primary: FeaturedRepository?,
+    ) {
+        val profile =
+            developerProfileRepository.getDeveloperProfile(username).getOrElse { error ->
+                throw error
+            }
+        val reposResult = developerProfileRepository.getDeveloperRepositories(username)
+        reposResult.fold(
+            onSuccess = { repos ->
+                val sorted =
+                    FeaturedDeveloperCatalog.sort(
+                        repos = repos,
+                        category = category,
+                        primary = primary,
+                    )
+                val filtered = FeaturedDeveloperCatalog.filterByTopics(sorted, topics)
+                val summaries =
+                    filtered.map { repo ->
+                        repo.toGithubRepoSummary(
+                            ownerLogin = username,
+                            ownerAvatarUrl = profile.avatarUrl,
+                        )
+                    }
+                val uiRepos = mapReposToUi(summaries)
+                _state.update {
+                    it.copy(
+                        repos = uiRepos.toImmutableList(),
+                        hasMorePages = false,
+                        isLoading = false,
+                        isLoadingMore = false,
+                        errorMessage =
+                            if (uiRepos.isEmpty()) {
+                                getString(Res.string.no_repositories_found)
+                            } else {
+                                null
+                            },
+                    )
+                }
+                logger.debug(
+                    "Featured catalog for $username: ${uiRepos.size} repos (category=$category)",
+                )
+            },
+            onFailure = { error ->
+                throw error
+            },
+        )
+    }
+
     private fun loadTopicSupplement(
         topics: Set<TopicCategory>,
         platforms: Set<DiscoveryPlatform>,
     ) {
+        if (isFeaturedDeveloperCatalog) return
         topicSupplementJob?.cancel()
         topicSupplementJob =
             viewModelScope.launch {
@@ -424,6 +536,7 @@ class HomeViewModel(
             }
 
             is HomeAction.SwitchTopic -> {
+                if (isFeaturedDeveloperCatalog) return
                 val current = _state.value.selectedTopics
                 val target =
                     if (action.topic in current) current - action.topic else current + action.topic
@@ -595,6 +708,14 @@ class HomeViewModel(
             }
 
             HomeAction.OnAppsClick -> {
+                // Handled in composable
+            }
+
+            HomeAction.OnFeaturedRepositoryClick -> {
+                // Handled in composable
+            }
+
+            HomeAction.OnFeaturedDeveloperClick -> {
                 // Handled in composable
             }
         }

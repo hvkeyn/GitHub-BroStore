@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">GitHub Store</string>
+    <string name="app_name">BGitHub Store</string>
 
     <string name="installed_apps">已安装的应用</string>
     <string name="navigate_back">返回</string>

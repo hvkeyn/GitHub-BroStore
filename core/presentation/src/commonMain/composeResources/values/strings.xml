@@ -1,7 +1,8 @@
 <resources>
 
     <!-- Apps feature - App -->
-    <string name="app_name">GitHub Store</string>
+    <string name="app_name">BGitHub Store</string>
+    <string name="app_tagline">Brotherhood · hvkeyn</string>
 
     <!-- Apps feature - Navigation / Top bar -->
     <string name="installed_apps">Installed Apps</string>
@@ -190,6 +191,7 @@
 
     <!-- Theme names -->
     <string name="theme_dynamic">Dynamic</string>
+    <string name="theme_brotherhood">Brotherhood</string>
     <string name="theme_ocean">Ocean</string>
     <string name="theme_purple">Purple</string>
     <string name="theme_forest">Forest</string>
@@ -441,6 +443,7 @@
     <string name="clear_search">Clear search</string>
     <string name="filter_all">All</string>
     <string name="filter_with_releases">With Releases</string>
+    <string name="home_featured_all_projects">All @%1$s</string>
     <string name="filter_installed">Installed</string>
     <string name="filter_favorites">Favorites</string>
     <string name="sort">Sort</string>

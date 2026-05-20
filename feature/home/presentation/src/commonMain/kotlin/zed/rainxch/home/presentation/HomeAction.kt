@@ -18,6 +18,10 @@ sealed interface HomeAction {
 
     data object OnAppsClick : HomeAction
 
+    data object OnFeaturedRepositoryClick : HomeAction
+
+    data object OnFeaturedDeveloperClick : HomeAction
+
     data object OnTogglePlatformPopup : HomeAction
 
     data object OnSelectAllPlatforms : HomeAction

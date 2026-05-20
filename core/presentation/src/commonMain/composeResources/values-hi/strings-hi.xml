@@ -1,7 +1,7 @@
 <resources>
 
     <!-- Apps feature - App -->
-    <string name="app_name">GitHub Store</string>
+    <string name="app_name">BGitHub Store</string>
 
     <!-- Apps feature - Navigation / Top bar -->
     <string name="installed_apps">इंस्टॉल किए गए ऐप्स</string>

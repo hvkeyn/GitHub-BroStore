@@ -67,7 +67,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
@@ -100,7 +99,7 @@ import zed.rainxch.githubstore.core.presentation.res.pat_sheet_title
 import zed.rainxch.githubstore.core.presentation.res.pat_show
 import zed.rainxch.githubstore.core.presentation.res.pat_submit
 import zed.rainxch.githubstore.core.presentation.res.pat_use_token_instead
-import zed.rainxch.githubstore.core.presentation.res.app_icon
+import zed.rainxch.core.presentation.components.BrotherhoodAppLogo
 import zed.rainxch.githubstore.core.presentation.res.auth_check_status
 import zed.rainxch.githubstore.core.presentation.res.auth_code_expires_in
 import zed.rainxch.githubstore.core.presentation.res.auth_error_with_message
@@ -180,17 +179,14 @@ fun AuthenticationScreen(
                 label = "icon_scale",
             )
 
-            Image(
-                painter = painterResource(Res.drawable.app_icon),
-                contentDescription = null,
+            BrotherhoodAppLogo(
                 modifier =
                     Modifier
-                        .size(120.dp)
+                        .size(160.dp)
                         .graphicsLayer {
                             scaleX = iconScale
                             scaleY = iconScale
-                        }.clip(RoundedCornerShape(28.dp)),
-                contentScale = ContentScale.Crop,
+                        },
             )
 
             Spacer(Modifier.height(24.dp))

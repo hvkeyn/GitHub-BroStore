@@ -15,16 +15,15 @@ import androidx.compose.ui.window.application
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeoutOrNull
-import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.core.context.GlobalContext
 import zed.rainxch.core.data.services.LocalizationManager
 import zed.rainxch.core.domain.repository.TweaksRepository
+import zed.rainxch.core.presentation.components.rememberBrotherhoodAppIconPainter
 import zed.rainxch.githubstore.app.desktop.KeyboardNavigation
 import zed.rainxch.githubstore.app.desktop.KeyboardNavigationEvent
 import zed.rainxch.githubstore.app.di.initKoin
 import zed.rainxch.githubstore.core.presentation.res.Res
-import zed.rainxch.githubstore.core.presentation.res.app_icon
 import zed.rainxch.githubstore.core.presentation.res.app_name
 import java.awt.Desktop
 import kotlin.system.exitProcess
@@ -111,7 +110,7 @@ fun main(args: Array<String>) {
         Window(
             onCloseRequest = ::exitApplication,
             title = stringResource(Res.string.app_name),
-            icon = painterResource(Res.drawable.app_icon),
+            icon = rememberBrotherhoodAppIconPainter(),
             onKeyEvent = { keyEvent ->
                 if (keyEvent.key == Key.F && keyEvent.type == KeyEventType.KeyDown) {
                     if (keyEvent.isCtrlPressed || keyEvent.isMetaPressed) {
